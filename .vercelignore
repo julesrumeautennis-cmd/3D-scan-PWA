@@ -1,0 +1,10 @@
+blender
+tests
+test-results
+*.local
+.env*
+.github
+.git
+dist
+node_modules
+
