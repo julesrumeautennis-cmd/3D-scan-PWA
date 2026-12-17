@@ -18,3 +18,21 @@ test('reprojecting Astra candidates requires a surface hit and filters duplicate
  assert.equal(model.children[1].userData.widthMM,3)
  assert.equal(base.userData.metal,'silver')
 })
+import {crownFit,suggestCenter,rankReferences} from '../src/seating.js'
+import {makeDemoFrames} from '../src/recon-demo.js'
+import {createSample} from '../src/jewels.js'
+import {reconstruct} from '../src/reconstruct.js'
+test('one raised setting fits the visible crown, not a simple band',async()=>{
+ const band=await reconstruct(makeDemoFrames(),{resolution:90})
+ assert.equal(crownFit(band.geometry),null)
+ const scan=await reconstruct(makeDemoFrames({object:createSample({flat:true})}))
+ const fit=crownFit(scan.geometry)
+ assert.ok(fit&&Math.abs(fit.width-7)<.5)
+ const refs=rankReferences(scan.diagnostics,fit)
+ assert.equal(refs[0],6)
+ const group=new Group()
+ group.add(new Mesh(scan.geometry,metalMaterial()))
+ const gem=suggestCenter(group,fit)
+ assert.ok(gem.userData.socket)
+ assert.ok(group.children[0].geometry.attributes._unseated)
+})

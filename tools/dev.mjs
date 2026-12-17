@@ -5,7 +5,7 @@ import supervise from '../api/supervise.js'
 import './build.mjs'
 try{process.loadEnvFile('.env.openai.local')}catch(e){if(e.code!=='ENOENT')throw e}
 try{ process.loadEnvFile('.env.local') }catch(e){if(e.code!=='ENOENT')throw e}
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'}
+const types={'.pdf':'application/pdf','.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'}
 createServer(async(req,res)=>{
  try{
   const p=new URL(req.url,'http://localhost').pathname

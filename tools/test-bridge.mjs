@@ -67,11 +67,19 @@ try{
     const {renderPaired}=await import('/bridge.js')
     const input=await (await fetch('/input.glb')).arrayBuffer()
     const files=await renderPaired(pair,input,console.log)
+    const glb=files['polished.glb']
+    const size=new DataView(glb).getUint32(12,true)
+    const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(glb,20,size)))
     return {report:JSON.parse(new TextDecoder().decode(files['report.json'])),
+      editable:doc.nodes.some(n=>n.extras?.artefax)&&doc.nodes.some(n=>n.extras?.center)
+        &&doc.nodes.some(n=>n.extras?.setting),
+      normals:doc.meshes.every(m=>m.primitives.every(p=>Number.isInteger(p.attributes.NORMAL))),
       sizes:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.byteLength]))}
   },pair)
   assert.equal(result.report.objects.filter(o=>o.gem).length,13)
   assert.equal(result.report.resolution,192)
+  assert.ok(result.editable && result.normals)
+  assert.ok(result.report.objects.every(o=>o.gem||o.inputNormals))
   for(const name of ['macro.png','report.json','studio.blend','polished.glb'])assert.ok(result.sizes[name]>200)
   await desktop.getByText('Render delivered.',{exact:false}).waitFor({timeout:4000})
   console.log('Browser-to-Blender pairing passed.',result.sizes)

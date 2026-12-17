@@ -68,6 +68,8 @@ try {
   async function verify(source) {
     await page.waitForSelector('#build',{timeout:45000})
     await click('build')
+    await page.waitForFunction(s=>document.getElementById('local')||document.getElementById('kind').textContent.startsWith(s),source)
+    if(await page.locator('#local').count())await click('local')
     await page.waitForFunction(s=>document.getElementById('kind').textContent.startsWith(s),source)
     await page.click('[data-tab=inspect]')
     assert.match(await page.innerText('#metrics'),/Printed card/)

@@ -35,7 +35,7 @@ export function openCapture(onFrames) {
     <button id="openCamera" class="primary wide"><i data-i="Camera"></i>Use camera</button>
     <button id="importVideo" class="secondary wide"><i data-i="Upload"></i>Import video</button>
     <div class="scanIntro"><img src="/capture-card.svg" alt="Blue card with four colored dots">
-      <p><a href="/capture-card.svg" target="_blank" rel="noopener">Print the calibration card</a> at 100% on matte paper. Check the 28 mm scale. Center a piece up to 26 mm and keep all four dots visible.</p></div>
+      <p><a href="/capture-card.pdf" target="_blank" rel="noopener">Print the calibration card</a> at 100% on matte paper. Check the 28 mm scale. Center a piece up to 26 mm and keep all four dots visible.</p></div>
     <p class="small">Without a card, use a plain contrasting surface. Set the outer width below. Video should show one steady 360° orbit in 20–30 seconds. Camera angles and scale will be approximate.</p>
     <details class="scanOptions"><summary>Measurements &amp; capture options</summary>
       <div class="scanFieldRow"><label>Outer width (mm)<input id="pieceWidth" type="number" required step="any" min=".5" max="1000" inputmode="decimal" value="21"></label>

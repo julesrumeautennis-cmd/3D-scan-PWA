@@ -79,8 +79,14 @@ function metrics(){
  let faces=0,count=0,detail
  group.traverse(o=>{if(o.isMesh){faces+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;if(o.userData.type==='gem')count++;else if(o.geometry.attributes.color)detail=o.userData.detail!==false}})
  const rows=[['Geometry',d?.method||'Parametric model'],['Bounds · mm',size.toArray().map(n=>n.toFixed(2)).join(' × ')],['Triangles',faces.toLocaleString('en-US')],['Editable stones',count]]
- if(d)rows.push(['Views used',d.framesUsed],['Scale',d.scaleSource],['Grid spacing',d.voxelMM.toFixed(3)+' mm'],['Contour overlap',d.detail?Math.round(d.detail.silhouetteIoU*100)+'%':'Unavailable'])
+ if(d?.ratio)rows.push(['Views used',d.framesUsed],['Scale',d.scaleSource],['Inner / outer',Math.round(d.ratio*100)+'%'],['Height / outer',Math.round(d.heightRatio*100)+'%'],['Pattern repeats',d.repeat])
+ else if(d)rows.push(['Views used',d.framesUsed],['Scale',d.scaleSource],['Grid spacing',d.voxelMM.toFixed(3)+' mm'],['Contour overlap',d.detail?Math.round(d.detail.silhouetteIoU*100)+'%':'Unavailable'])
  $('metrics').innerHTML=rows.map(([k,v])=>'<div class="metric"><span>'+escape(k)+'</span><b>'+escape(v)+'</b></div>').join('')+(detail===undefined?'':'<label class="line"><input type="checkbox" id="detail" '+(detail?'checked':'')+'>Observed surface contrast</label>')
+ if(d){
+  const strength=group.children.find(o=>o.userData.type==='metal')?.userData.finishStrength??1
+  $('metrics').insertAdjacentHTML('beforeend','<label for="polish">Polished shading</label><input id="polish" type="range" min="0" max="100" value="'+Math.round(strength*100)+'"><p class="small">Changes reflections without moving any vertices.</p>')
+  $('polish').oninput=()=>viewer.setFinish(Number($('polish').value)/100)
+ }
  if($('detail'))$('detail').onchange=()=>viewer.setDetail($('detail').checked)
  $('warnings').textContent=[current.review,current.plan?.reason,...(d?.warnings||['Procedural reference piece. Gemstone colors and cuts are visual presets.'])].filter(Boolean).join(' ')
  $('sources').hidden=$('review').hidden=!current.photos?.length
@@ -109,6 +115,21 @@ bind('save',()=>{
 bind('library',async()=>{
  const entries=await list()
  show('<h2>Library</h2><p>Saved on this device</p>'+entries.map((o,i)=>'<div class="libraryRow"><button id="load'+i+'"><img id="thumb'+i+'" alt="">'+escape(o.title)+'</button><button id="delete'+i+'" title="Delete model" aria-label="Delete model">'+icon('Trash2')+'</button></div>').join('')+'<button id="sample" class="wide secondary">Open sample ring</button>')
+ $('sample').insertAdjacentHTML('beforebegin','<input type="file" id="modelFile" accept=".glb,model/gltf-binary" hidden><button class="wide primary" id="openGlb">Import Artefax GLB</button>')
+ bind('openGlb',()=>$('modelFile').click())
+ $('modelFile').onchange=async()=>{
+  const f=$('modelFile').files[0]
+  if(!f)return
+  try{
+   if(f.size>64*1024*1024)throw Error('Choose an Artefax GLB under 64 MB.')
+   const glb=await f.arrayBuffer()
+   const view=new DataView(glb),len=view.getUint32(12,true)
+   if(view.getUint32(0,true)!==0x46546c67||len>8*1024*1024)throw Error('Choose a GLB exported by Artefax.')
+   const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(glb,20,len)))
+   if(!doc.nodes?.some(n=>n.extras?.artefax)||doc.images?.length||doc.buffers?.some(b=>b.uri)||doc.textures?.length||doc.nodes.length>4096||doc.accessors?.some(a=>a.count>6000000))throw Error('Choose a self-contained Artefax studio GLB.')
+   present(await importGLB(glb),{title:f.name.replace(/\.glb$/i,''),kind:'Imported model'})
+  }catch(e){fail(e)}
+ }
  bind('sample',sample)
  entries.forEach((o,i)=>{
   $('thumb'+i).src=o.thumb
@@ -140,7 +161,7 @@ bind('export',()=>{
 })
 bind('render',()=>renderDialog(viewer,present,current))
 bind('help',()=>{
- show('<h2>Studio guide</h2><p>Start a new scan with your camera or an orbit video. For small jewelry, print the <a href="/capture-card.svg" target="_blank">calibration card</a> at actual size. Use diffuse light.</p><p>Drag to turn, pinch to zoom and double-tap to inspect. Tap any stone to edit its material, cut or width.</p><p>On iPhone, use Share → Add to Home Screen in Safari. On Android, choose Install app in Chrome.</p><p>Camera frames stay on your device unless you opt into Astra review. Blender uses your paired desktop or a private worker.</p><p>'+ (sessionStorage.pass?'Studio pass loaded.':'Astra needs a private studio pass.')+' '+(sessionStorage.pair?'Desktop pairing saved for this tab.':'')+'</p><button class="wide secondary" id="forget">Clear studio pass and pairing</button><a class="wide button" href="https://github.com/julesrumeautennis-cmd/3D-scan-PWA" target="_blank" rel="noreferrer">Open source on GitHub '+icon('ArrowUpRight')+'</a>')
+ show('<h2>Studio guide</h2><p>Start a new scan with your camera or an orbit video. For small jewelry, print the <a href="/capture-card.pdf" target="_blank">calibration card</a> at actual size. Use diffuse light.</p><p>Drag to turn, pinch to zoom and double-tap to inspect. Tap any stone to edit its material, cut or width.</p><p>On iPhone, use Share → Add to Home Screen in Safari. On Android, choose Install app in Chrome.</p><p>Camera frames stay on your device unless you opt into Astra review. Blender uses your paired desktop or a private worker.</p><p>'+ (sessionStorage.pass?'Studio pass loaded.':'Astra needs a private studio pass.')+' '+(sessionStorage.pair?'Desktop pairing saved for this tab.':'')+'</p><button class="wide secondary" id="forget">Clear studio pass and pairing</button><a class="wide button" href="https://github.com/julesrumeautennis-cmd/3D-scan-PWA" target="_blank" rel="noreferrer">Open source on GitHub '+icon('ArrowUpRight')+'</a>')
  bind('forget',()=>{sessionStorage.removeItem('pair');sessionStorage.removeItem('pass');close();toast('Pairing cleared')})
 })
 try{viewer=createViewer($('viewport'));viewer.onSelect=selected;sample();if(sessionStorage.pair)toast('Desktop pairing loaded')}catch(e){console.error(e);fail('The viewer needs WebGL 2. Enable hardware acceleration and reload the studio.')}

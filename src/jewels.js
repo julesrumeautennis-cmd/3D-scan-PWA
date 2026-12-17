@@ -1,3 +1,4 @@
+import {finishGeometry} from './finish.js'
 import * as T from 'three'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -248,7 +249,7 @@ export function applySockets(group) {
     }
     if(!active.length) g.deleteAttribute('_unseated')
     pos.needsUpdate=true
-    g.computeVertexNormals()
+    finishGeometry(g,mesh.userData.finishStrength??1)
     g.computeBoundingBox()
     g.computeBoundingSphere()
   })
@@ -396,6 +397,14 @@ export function createViewer(container) {
       model?.traverse(o=>{if(o.isMesh)o.material.wireframe=wire})
       draw()
     },
+    setFinish(strength){
+      model?.traverse(o=>{
+        if(!o.isMesh || o.userData.type==='gem'||model.userData.sample)return
+        o.userData.finishStrength=strength
+        finishGeometry(o.geometry,strength)
+      })
+      draw()
+    },
     setDetail(enabled){
       model?.traverse(o=>{
         if(!o.isMesh || !o.geometry.attributes.color || o.userData.type==='gem')return
@@ -477,7 +486,8 @@ export function createViewer(container) {
       if(!model) return
       handleSize()
       const bounds=new T.Box3().setFromObject(model,true),target=bounds.getCenter(new T.Vector3())
-      const direction=model.userData.sample?vector(.78,.855,1):vector(.5,.98,1)
+      const heading=model.userData.inspectionAxis
+      const direction=model.userData.sample?vector(.78,.855,1):heading?vector(heading[0]-.54*heading[2],1.1,heading[2]+.54*heading[0]):vector(.5,.98,1)
       const scale=bounds.getSize(new T.Vector3()).length()
       controls.maxDistance=Math.max(scale*10,40)
       frameAt(target,scale*2,direction)

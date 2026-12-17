@@ -21,7 +21,7 @@ export function bind(id,fn){$(id).onclick=async e=>{try{await fn(e)}catch(err){i
 export function download(data,name,type='application/octet-stream'){
  const a=document.createElement('a')
  a.download=name
- a.href=typeof data==='string'?data:URL.createObjectURL(new Blob([data],{type}))
+ a.href=typeof data==='string'&&data.startsWith('data:image/')?data:URL.createObjectURL(new Blob([data],{type}))
  document.body.append(a);a.click();a.remove()
  if(a.href.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
