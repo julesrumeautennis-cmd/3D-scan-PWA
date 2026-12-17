@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="82mm" height="102mm" viewBox="0 0 82 102" role="img" aria-label="Artefax calibration card. Print at actual size on matte paper. Measure 28 millimetres between adjacent dot centres.">
+  <rect width="82" height="102" fill="#fff"/>
+  <g font-family="Arial, sans-serif" font-size="2.6" fill="#142638">
+    <text x="6" y="6.4" font-size="3.4" font-weight="bold" letter-spacing="0.7">ARTEFAX</text>
+    <text x="76" y="6.4" text-anchor="end">ORBIT CARD · 01</text>
+    <rect x="6" y="11" width="70" height="70" fill="#3079cc"/>
+    <circle cx="27" cy="32" r="1.8" fill="#ed3324"/>
+    <circle cx="55" cy="32" r="1.8" fill="#f7d715"/>
+    <circle cx="55" cy="60" r="1.8" fill="#21d54b"/>
+    <circle cx="27" cy="60" r="1.8" fill="#e623cc"/>
+    <text x="6" y="86">Print at 100% on matte paper. Check the scale.</text>
+    <text x="6" y="90">Center your piece and keep all four dots visible.</text>
+    <path d="M6 94v4m0-2h28m0-2v4" fill="none" stroke="#142638" stroke-width=".25"/>
+    <text x="36" y="97">28 mm</text>
+  </g>
+</svg>
