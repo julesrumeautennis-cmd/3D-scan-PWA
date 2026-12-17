@@ -1,0 +1,29 @@
+name: Studio checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: python3 -m unittest discover -s blender -v
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: |
+          PORT=4719 npm run dev &
+          for attempt in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:4719/ >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run e2e
+
+          node tests/capture.browser.mjs

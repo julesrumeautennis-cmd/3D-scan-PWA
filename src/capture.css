@@ -1,0 +1,23 @@
+.scanIntro{display:flex;align-items:center;gap:15px;border-top:1px solid var(--line);margin-top:17px;padding-top:15px}
+.scanIntro p{margin:0;line-height:1.5;font-size:13px}
+.scanIntro img{flex:none;border:1px solid var(--line);width:62px;border-radius:6px}
+.scanIntro a{color:var(--ink)}
+.scanOptions{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}
+.scanOptions summary{cursor:pointer;font-weight:650;padding:4px 0}
+.scanFieldRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scanFieldRow label{font-size:13px}
+.scanOptions .small{margin:5px 0}
+#demo{color:var(--ink);margin-top:5px}
+#capStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+#capStats span{font-size:11px;text-align:center;border-radius:8px;padding:7px 0;background:#e5efe6;color:#18533c;font-weight:650}
+#capStats span[data-good=false]{background:#f6e9d1;color:#8c4c15}
+.capBadge{position:absolute;left:12px;top:12px;border-radius:16px;background:#0c1616c9;color:#fff;font-size:11px;padding:7px 12px;letter-spacing:.02em}
+.capProgress{left:auto;right:12px;font-variant-numeric:tabular-nums}
+.capActions{display:flex;gap:10px}
+.capActions button{min-width:0;padding:0 12px;flex:1}
+#capHelp{margin:7px 0 0;font-size:12px}
+#scanCam{width:min(100%,48dvh);margin:auto}
+#scanCam canvas{pointer-events:none}
+#cue{line-height:1.4;margin:9px 0 0}
+#scanError{margin:9px 0 0}
+#capZoom{position:absolute;bottom:10px;right:10px;background:#0c1616c9;color:#fff;border:1px solid #fff8;border-radius:50%;font-size:13px}

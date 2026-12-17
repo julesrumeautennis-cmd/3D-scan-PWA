@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ef"><meta name="page-type" content="software"><meta name="site-kind" content="software">
+<title>Artefax · Jewelry Studio</title><meta name="description" content="Capture your jewelry with a phone, inspect the mesh, set gemstones and export an editable 3D model.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/main.css"><script src="/main.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#studio">Skip to studio</a>
+<header><div class="word"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="m20 2 17 18-17 18L3 20ZM20 2l8 18-8 18-8-18ZM3 20h34M10 12h20M10 28h20"/></svg>ARTEFAX</div>
+<nav><button id="help" aria-label="Studio guide" title="Studio guide"><i data-i="CircleHelp"></i></button><button id="library"><i data-i="FolderOpen"></i>Library</button>
+<button id="new" class="primary"><i data-i="ScanLine"></i>New scan</button></nav></header>
+<main id="studio">
+<section id="stage" aria-label="3D viewer">
+<div class="stage-top"><span class="tag"><i data-i="Box"></i><span id="kind">Sample model</span></span><button id="expand" class="glass" title="Expand viewer" aria-label="Expand viewer"><i data-i="Expand"></i></button></div>
+<div id="viewport"></div>
+<div class="stage-bottom">
+<div class="tools glass"><button id="minus" aria-label="Zoom out" title="Zoom out"><i data-i="Minus"></i></button><button id="plus" aria-label="Zoom in" title="Zoom in"><i data-i="Plus"></i></button><button id="reset" aria-label="Reset view" title="Reset view"><i data-i="Focus"></i></button></div>
+<span id="hint"><i data-i="Rotate3d"></i>Drag to rotate</span>
+<div class="tools glass"><button id="focus" title="Zoom to stone" aria-label="Zoom to stone"><i data-i="ScanEye"></i></button><button id="wire" aria-pressed="false" title="Inspect mesh" aria-label="Inspect mesh"><i data-i="Cuboid"></i></button></div>
+</div>
+</section>
+<aside>
+<div class="namebar"><h1 id="name">Solitaire ring</h1><button id="save" title="Save to library" aria-label="Save to library"><i data-i="Save"></i></button></div>
+<div class="tabs"><button data-tab="finish" aria-pressed="true">Materials</button><button data-tab="settings">Setting</button><button data-tab="inspect">Details</button></div>
+<div id="controls">
+<section id="finish">
+<div class="fieldTitle"><b>Metal</b><span id="metalName"></span></div><div id="metalGrid" class="swatches"></div>
+<div class="fieldTitle"><b>Gemstone</b><span id="gemName"></span></div><div id="gemGrid" class="swatches"></div>
+<label class="selectwrap" for="stone"><span id="gemDot"></span><select id="stone" aria-label="All gemstones"></select><i data-i="ChevronDown"></i></label>
+<div id="cutrow"><label>Cut<span class="selectwrap"><i data-i="Gem"></i><select id="cut"></select><i data-i="ChevronDown"></i></span></label>
+<label>Width (mm)<input id="width" type="number" step="0.1" min="0.3" max="30" value="7"></label></div>
+<button id="place" class="secondary wide"><i data-i="Plus"></i>Place stone</button>
+</section>
+<section id="settings" hidden><h2>Stone setting</h2><p id="settingName"></p><p>Tap a stone to edit it. Double-tap any surface to inspect the detail.</p>
+<button class="secondary wide" id="add"><i data-i="Plus"></i>Add a stone</button>
+<button class="secondary wide" id="move"><i data-i="Move"></i>Move selected stone</button>
+<label class="line"><input type="checkbox" id="socket">Recess seat in scan</label>
+<button class="secondary wide" id="remove"><i data-i="Trash2"></i>Remove selected stone</button></section>
+<section id="inspect" hidden><div id="metrics"></div><p id="warnings"></p>
+<button class="secondary wide" id="sources"><i data-i="Image"></i>Inspect source views</button>
+<button class="secondary wide" id="review"><i data-i="ScanEye"></i>Review with Astra 6.3</button>
+</section></div>
+<div class="actions"><button id="export" class="primary"><i data-i="Download"></i>Export</button><button id="render" class="secondary"><i data-i="Aperture"></i>Blender</button></div>
+</aside>
+</main>
+<dialog id="modal"><button class="close" aria-label="Close"><i data-i="X"></i></button><div id="sheet"></div></dialog>
+<input type="file" accept="video/*" id="videoFile" hidden>
+<div id="toast" hidden role="status"></div>
+</body></html>
